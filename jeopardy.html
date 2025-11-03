@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Utility Knowledge Challenge</title>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Arial Black', Arial, sans-serif;
+      background: linear-gradient(135deg, #0a1628 0%, #1a2f4f 100%);
+      color: white;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    .container {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 20px;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      animation: fadeIn 0.8s ease-in;
+      padding: 20px;
+    }
+
+    .game-logo {
+      font-size: 3.5em;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 0 4px 8px rgba(0, 0, 0, 0.5);
+      margin-bottom: 20px;
+      letter-spacing: 2px;
+    }
+
+    .game-subtitle {
+      font-size: 1.5em;
+      color: #ffffff;
+      margin-bottom: 40px;
+      font-weight: normal;
+    }
+
+    .start-button {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      color: #0a1628;
+      border: none;
+      padding: 20px 60px;
+      font-size: 1.5em;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255, 215, 0, 0.4);
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .start-button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 30px rgba(255, 215, 0, 0.6);
+    }
+
+    .instructions {
+      margin-top: 40px;
+      font-size: 1.1em;
+      color: #b8c5d6;
+      max-width: 600px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    /* Game Board */
+    .game-board {
+      display: none;
+      flex-direction: column;
+      height: 100vh;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .game-board.active {
+      display: flex;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      font-size: 2.5em;
+      color: #ffd700;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+      margin: 0 0 10px 0;
+    }
+
+    .score-container {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-bottom: 20px;
+    }
+
+    .player-score, .timer-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px 40px;
+      border-radius: 10px;
+      border: 2px solid #ffd700;
+      text-align: center;
+    }
+
+    .timer-container.warning {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .timer-container.critical {
+      border-color: #dc2626;
+      background: rgba(220, 38, 38, 0.2);
+      animation: pulse 1s infinite;
+    }
+
+    .score-label, .timer-label {
+      font-size: 1em;
+      color: #ffd700;
+      margin-bottom: 5px;
+    }
+
+    .timer-container.warning .timer-label {
+      color: #fbbf24;
+    }
+
+    .timer-container.critical .timer-label {
+      color: #f87171;
+    }
+
+    .score, .timer {
+      font-size: 2em;
+      font-weight: bold;
+      color: white;
+    }
+
+    .timer-container.warning .timer {
+      color: #fbbf24;
+    }
+
+    .timer-container.critical .timer {
+      color: #f87171;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+
+    /* Game Over Screen */
+    .game-over-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      animation: fadeIn 0.8s ease-in;
+    }
+
+    .game-over-screen.active {
+      display: flex;
+    }
+
+    .game-over-content {
+      max-width: 600px;
+      padding: 40px;
+    }
+
+    .game-over-title {
+      font-size: 4em;
+      color: #ef4444;
+      text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+      margin-bottom: 30px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .final-score-container {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 15px;
+      border: 3px solid #ffd700;
+      margin-bottom: 30px;
+    }
+
+    .final-score-label {
+      font-size: 1.5em;
+      color: #ffd700;
+      margin-bottom: 10px;
+    }
+
+    .final-score {
+      font-size: 4em;
+      font-weight: bold;
+      color: #ffd700;
+      text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+    }
+
+    .performance-message {
+      font-size: 1.8em;
+      margin-bottom: 30px;
+      color: white;
+      font-weight: bold;
+    }
+
+    .game-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      margin-bottom: 40px;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 15px 25px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .stat-label {
+      font-size: 1.2em;
+      color: #b8c5d6;
+    }
+
+    .stat-value {
+      font-size: 1.4em;
+      font-weight: bold;
+      color: #ffd700;
+    }
+
+    .btn-restart {
+      background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+      color: white;
+      font-size: 1.3em;
+      padding: 20px 50px;
+    }
+
+    .btn-restart:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(34, 197, 94, 0.4);
+    }
+
+    .board-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      flex: 1;
+      max-height: calc(100vh - 200px);
+    }
+
+    .category-header {
+      background: linear-gradient(135deg, #1a3a5c 0%, #2a4a6c 100%);
+      padding: 15px;
+      text-align: center;
+      font-size: 1.1em;
+      font-weight: bold;
+      color: #ffd700;
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .question-card {
+      background: linear-gradient(135deg, #0d47a1 0%, #1565c0 100%);
+      border: 3px solid #ffd700;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5em;
+      font-weight: bold;
+      color: #ffd700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .question-card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 25px rgba(255, 215, 0, 0.5);
+      background: linear-gradient(135deg, #1565c0 0%, #1976d2 100%);
+    }
+
+    .question-card.answered {
+      background: #1a2f4f;
+      color: #4a5f7f;
+      cursor: default;
+      border-color: #4a5f7f;
+    }
+
+    .question-card.answered:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Question View */
+    .question-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      text-align: center;
+      padding: 40px;
+      animation: flipIn 0.6s ease-in;
+    }
+
+    .question-view.active {
+      display: flex;
+    }
+
+    .category-label {
+      font-size: 1.5em;
+      color: #ffd700;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .point-value {
+      font-size: 3em;
+      color: #ffd700;
+      margin-bottom: 30px;
+      text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+    }
+
+    .question-text {
+      font-size: 2em;
+      line-height: 1.5;
+      max-width: 900px;
+      margin-bottom: 40px;
+      color: white;
+    }
+
+    .answer-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      max-width: 800px;
+      margin-bottom: 30px;
+    }
+
+    .answer-option {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid #4a90e2;
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 1.2em;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-align: left;
+    }
+
+    .answer-option:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .answer-option.correct {
+      background: #22c55e;
+      border-color: #16a34a;
+      color: white;
+    }
+
+    .answer-option.incorrect {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: white;
+    }
+
+    .answer-option.disabled {
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .feedback-text {
+      font-size: 1.5em;
+      line-height: 1.5;
+      max-width: 800px;
+      margin-bottom: 30px;
+      text-align: center;
+      display: none;
+    }
+
+    .feedback-text.correct {
+      color: #4ade80;
+      display: block;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .feedback-text.incorrect {
+      color: #f87171;
+      display: block;
+      animation: fadeIn 0.5s ease-in;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 20px;
+    }
+
+    .btn {
+      padding: 15px 40px;
+      font-size: 1.2em;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .btn-reveal {
+      background: linear-gradient(135deg, #4ade80 0%, #22c55e 100%);
+      color: #0a1628;
+    }
+
+    .btn-reveal:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(74, 222, 128, 0.4);
+    }
+
+    .btn-back {
+      background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+      color: #0a1628;
+    }
+
+    .btn-back:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 215, 0, 0.4);
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    @keyframes flipIn {
+      from {
+        opacity: 0;
+        transform: perspective(400px) rotateY(90deg);
+      }
+      to {
+        opacity: 1;
+        transform: perspective(400px) rotateY(0deg);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .game-logo {
+        font-size: 2em;
+      }
+
+      .score-container {
+        flex-direction: column;
+        gap: 15px;
+      }
+
+      .player-score, .timer-container {
+        padding: 10px 20px;
+      }
+
+      .score, .timer {
+        font-size: 1.5em;
+      }
+
+      .board-grid {
+        gap: 5px;
+      }
+
+      .category-header {
+        font-size: 0.8em;
+        padding: 10px 5px;
+      }
+
+      .question-card {
+        font-size: 1.5em;
+      }
+
+      .question-text {
+        font-size: 1.3em;
+      }
+
+      .answer-options {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .answer-option {
+        font-size: 1.1em;
+        padding: 15px;
+      }
+
+      .feedback-text {
+        font-size: 1.2em;
+      }
+
+      .container {
+        padding: 10px;
+      }
+
+      .question-view {
+        padding: 20px;
+      }
+
+      .game-over-title {
+        font-size: 2.5em;
+      }
+
+      .final-score {
+        font-size: 2.5em;
+      }
+
+      .performance-message {
+        font-size: 1.3em;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Start Screen -->
+   <div class="start-screen" id="startScreen">
+    <div class="game-logo">
+     UTILITY KNOWLEDGE CHALLENGE
+    </div>
+    <div class="game-subtitle">
+     Electric Utility Training Game
+    </div><button class="start-button" onclick="startGame()">Start Game</button>
+    <div class="instructions">
+     Select a category and point value to reveal your question.<br>
+      Answer the question to earn points and test your knowledge.<br>
+      You have 2 minutes to answer as many questions as possible!
+    </div>
+   </div><!-- Game Board -->
+   <div class="game-board" id="gameBoard">
+    <div class="header">
+     <h1 class="title">UTILITY KNOWLEDGE CHALLENGE</h1>
+     <div class="score-container">
+      <div class="player-score">
+       <div class="score-label">
+        Your Score
+       </div>
+       <div class="score" id="playerScore">
+        0
+       </div>
+      </div>
+      <div class="timer-container">
+       <div class="timer-label">
+        Time Remaining
+       </div>
+       <div class="timer" id="gameTimer">
+        2:00
+       </div>
+      </div>
+     </div>
+    </div>
+    <div class="board-grid" id="boardGrid"></div>
+   </div><!-- Question View -->
+   <div class="question-view" id="questionView">
+    <div class="category-label" id="currentCategory"></div>
+    <div class="point-value" id="currentPoints"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="answer-options" id="answerOptions"></div>
+    <div class="feedback-text" id="feedbackText"></div>
+    <div class="button-group"><button class="btn btn-back" id="backBtn" onclick="backToBoard()" style="display: none;">Continue</button>
+    </div>
+   </div><!-- Game Over Screen -->
+   <div class="game-over-screen" id="gameOverScreen">
+    <div class="game-over-content">
+     <h1 class="game-over-title">TIME'S UP!</h1>
+     <div class="final-score-container">
+      <div class="final-score-label">
+       Final Score
+      </div>
+      <div class="final-score" id="finalScore">
+       0
+      </div>
+     </div>
+     <div class="performance-message" id="performanceMessage"></div>
+     <div class="game-stats">
+      <div class="stat"><span class="stat-label">Questions Answered:</span> <span class="stat-value" id="questionsAnswered">0</span>
+      </div>
+      <div class="stat"><span class="stat-label">Correct Answers:</span> <span class="stat-value" id="correctAnswers">0</span>
+      </div>
+      <div class="stat"><span class="stat-label">Accuracy:</span> <span class="stat-value" id="accuracy">0%</span>
+      </div>
+     </div><button class="btn btn-restart" onclick="restartGame()">Play Again</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    const categories = [
+      {
+        name: "Electrical Safety",
+        questions: [
+          { 
+            points: 100, 
+            question: "What is the minimum approach distance for a 12 kV line?", 
+            options: ["1 foot", "3 feet", "6 feet", "10 feet"],
+            correct: 1,
+            explanation: "3 feet (36 inches) is the minimum approach distance for qualified workers on a 12 kV line."
+          },
+          { 
+            points: 200, 
+            question: "What does LOTO stand for in electrical safety?", 
+            options: ["Lock Out Tag Out", "Line Operations Training Order", "Load Operations Technical Order", "Live Operations Testing Only"],
+            correct: 0,
+            explanation: "LOTO stands for Lockout/Tagout, a critical safety procedure."
+          },
+          { 
+            points: 300, 
+            question: "What is the first rule of electrical safety?", 
+            options: ["Always wear PPE", "Check equipment first", "Treat every line as energized", "Call supervisor"],
+            correct: 2,
+            explanation: "Always treat every line as if it is energized until proven otherwise."
+          },
+          { 
+            points: 400, 
+            question: "What voltage level requires arc flash protection?", 
+            options: ["25 volts", "50 volts", "120 volts", "240 volts"],
+            correct: 1,
+            explanation: "Arc flash protection is required for work on equipment 50 volts or higher."
+          },
+          { 
+            points: 500, 
+            question: "What is the primary purpose of grounding in electrical systems?", 
+            options: ["Reduce power consumption", "Provide fault current path", "Increase voltage", "Prevent corrosion"],
+            correct: 1,
+            explanation: "Grounding provides a safe path for fault current and protects personnel and equipment."
+          }
+        ]
+      },
+      {
+        name: "PPE & Tools",
+        questions: [
+          { 
+            points: 100, 
+            question: "What's the first step before inspecting rubber gloves?", 
+            options: ["Visual inspection", "Air test", "Voltage test", "Flexibility test"],
+            correct: 1,
+            explanation: "Always perform an air test first to check for leaks or punctures."
+          },
+          { 
+            points: 200, 
+            question: "How often must Class 2 rubber gloves be tested?", 
+            options: ["Every 3 months", "Every 6 months", "Every 12 months", "Every 18 months"],
+            correct: 1,
+            explanation: "Class 2 rubber gloves must be tested every 6 months."
+          },
+          { 
+            points: 300, 
+            question: "What PPE is required when working near energized equipment above 600V?", 
+            options: ["Hard hat only", "Safety glasses and gloves", "Arc-rated clothing and face shield", "Standard work clothes"],
+            correct: 2,
+            explanation: "Arc-rated clothing, face shield, rubber gloves, and insulated tools are required."
+          },
+          { 
+            points: 400, 
+            question: "What is the maximum voltage rating for Class 00 rubber gloves?", 
+            options: ["500 volts AC", "1000 volts AC", "7500 volts AC", "17000 volts AC"],
+            correct: 0,
+            explanation: "Class 00 rubber gloves are rated for a maximum of 500 volts AC."
+          },
+          { 
+            points: 500, 
+            question: "Which is NOT a component of hot stick inspection?", 
+            options: ["Visual inspection for cracks", "Wipe test for contamination", "Electrical integrity test", "Weight measurement test"],
+            correct: 3,
+            explanation: "Hot stick inspection includes visual, wipe, and electrical tests - not weight measurement."
+          }
+        ]
+      },
+      {
+        name: "Customer Interaction",
+        questions: [
+          { 
+            points: 100, 
+            question: "How should a crew respond to a customer complaint on-site?", 
+            options: ["Ignore the customer", "Listen and remain professional", "Argue your position", "Leave immediately"],
+            correct: 1,
+            explanation: "Listen actively, remain professional, document the concern, and escalate if needed."
+          },
+          { 
+            points: 200, 
+            question: "What information should you provide during a planned outage?", 
+            options: ["Nothing, it's planned", "Duration and reason", "Technical details only", "Billing information"],
+            correct: 1,
+            explanation: "Provide expected duration, reason for outage, and estimated restoration time."
+          },
+          { 
+            points: 300, 
+            question: "How do you handle an angry customer at a work site?", 
+            options: ["Match their energy", "Stay calm and empathize", "Call security", "Ignore them completely"],
+            correct: 1,
+            explanation: "Stay calm, empathize, explain clearly, and offer supervisor follow-up."
+          },
+          { 
+            points: 400, 
+            question: "What should you do if a customer asks about their bill?", 
+            options: ["Explain the charges", "Direct to customer service", "Offer a discount", "Discuss payment plans"],
+            correct: 1,
+            explanation: "Direct them to customer service and provide the appropriate contact number."
+          },
+          { 
+            points: 500, 
+            question: "When can you enter customer property without permission?", 
+            options: ["Never", "During emergencies", "For routine maintenance", "When convenient"],
+            correct: 1,
+            explanation: "Only during emergencies threatening life or property, or with proper legal authorization."
+          }
+        ]
+      },
+      {
+        name: "Field Operations",
+        questions: [
+          { 
+            points: 100, 
+            question: "Which document defines switching procedures for distribution circuits?", 
+            options: ["Safety manual", "Switching Order", "Work permit", "Maintenance log"],
+            correct: 1,
+            explanation: "A Switching Order or Operating Order defines the switching procedure."
+          },
+          { 
+            points: 200, 
+            question: "What is a tailboard meeting?", 
+            options: ["End-of-shift review", "Pre-job safety briefing", "Equipment inspection", "Customer meeting"],
+            correct: 1,
+            explanation: "A tailboard meeting is a pre-job safety briefing conducted at the work site."
+          },
+          { 
+            points: 300, 
+            question: "What must be verified before opening a recloser?", 
+            options: ["Weather conditions", "All downstream load", "Time of day", "Crew availability"],
+            correct: 1,
+            explanation: "All downstream load must be accounted for and the circuit de-energized."
+          },
+          { 
+            points: 400, 
+            question: "What is the purpose of a clearance in electrical operations?", 
+            options: ["Speed up work", "Establish safe work zone", "Reduce costs", "Improve efficiency"],
+            correct: 1,
+            explanation: "A clearance establishes a safe work zone by isolating and de-energizing equipment."
+          },
+          { 
+            points: 500, 
+            question: "What is the three-point contact rule for vehicle safety?", 
+            options: ["Three people minimum", "Three safety checks", "Three points of body contact", "Three minutes preparation"],
+            correct: 2,
+            explanation: "Maintain three points of contact (two hands and one foot, or two feet and one hand) when entering/exiting vehicles."
+          }
+        ]
+      },
+      {
+        name: "Emergency Response",
+        questions: [
+          { 
+            points: 100, 
+            question: "What does PSPS stand for?", 
+            options: ["Power System Protection Service", "Public Safety Power Shutoff", "Primary Safety Power Switch", "Protective System Power Supply"],
+            correct: 1,
+            explanation: "Public Safety Power Shutoff - used during high fire danger conditions to prevent wildfires."
+          },
+          { 
+            points: 200, 
+            question: "What is the first priority during emergency response?", 
+            options: ["Restore power quickly", "Life safety", "Minimize costs", "Customer communication"],
+            correct: 1,
+            explanation: "Life safety is always the first priority - protect yourself, your crew, and the public."
+          },
+          { 
+            points: 300, 
+            question: "What should you do if you encounter a downed power line?", 
+            options: ["Move it carefully", "Stay 35 feet away and secure area", "Check if it's energized", "Cover it with materials"],
+            correct: 1,
+            explanation: "Stay at least 35 feet away, secure the area, call dispatch immediately, and warn the public."
+          },
+          { 
+            points: 400, 
+            question: "What is mutual aid in utility emergency response?", 
+            options: ["Internal crew rotation", "Assistance from other utilities", "Government support", "Customer volunteers"],
+            correct: 1,
+            explanation: "Mutual aid is assistance from other utilities during large-scale outages or disasters."
+          },
+          { 
+            points: 500, 
+            question: "What are the three phases of storm response?", 
+            options: ["Alert, Response, Recovery", "Preparation, Response, Restoration", "Planning, Action, Review", "Warning, Emergency, Cleanup"],
+            correct: 1,
+            explanation: "The three phases are Preparation (pre-storm), Response (during storm), and Restoration (post-storm)."
+          }
+        ]
+      }
+    ];
+
+    let currentQuestion = null;
+    let answeredQuestions = new Set();
+    let playerScore = 0;
+    let gameTimer = null;
+    let timeRemaining = 120; // 2 minutes in seconds
+    let correctAnswersCount = 0;
+
+    // Sound effect functions using Web Audio API
+    function playCorrectSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Create a triumphant fanfare with multiple harmonics
+        const frequencies = [523, 659, 784, 1047]; // C5, E5, G5, C6 - major chord
+        frequencies.forEach((freq, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.type = 'triangle'; // Warmer sound
+          oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+          oscillator.frequency.setValueAtTime(freq * 1.2, audioContext.currentTime + 0.1);
+          
+          gainNode.gain.setValueAtTime(0.15, audioContext.currentTime + index * 0.05);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8);
+          
+          oscillator.start(audioContext.currentTime + index * 0.05);
+          oscillator.stop(audioContext.currentTime + 0.8);
+        });
+        
+        // Add a bell-like resonance
+        const bellOsc = audioContext.createOscillator();
+        const bellGain = audioContext.createGain();
+        bellOsc.connect(bellGain);
+        bellGain.connect(audioContext.destination);
+        
+        bellOsc.type = 'sine';
+        bellOsc.frequency.setValueAtTime(1568, audioContext.currentTime + 0.1); // High C
+        bellGain.gain.setValueAtTime(0.2, audioContext.currentTime + 0.1);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.2);
+        
+        bellOsc.start(audioContext.currentTime + 0.1);
+        bellOsc.stop(audioContext.currentTime + 1.2);
+        
+      } catch (e) {
+        // Silently fail if audio context is not available
+      }
+    }
+
+    function playIncorrectSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Create a dramatic "wrong answer" sound with dissonance
+        const frequencies = [220, 233, 196]; // Dissonant cluster
+        frequencies.forEach((freq, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.type = 'sawtooth'; // Harsher sound
+          oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+          oscillator.frequency.linearRampToValueAtTime(freq * 0.7, audioContext.currentTime + 0.6);
+          
+          gainNode.gain.setValueAtTime(0.2, audioContext.currentTime + index * 0.1);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8);
+          
+          oscillator.start(audioContext.currentTime + index * 0.1);
+          oscillator.stop(audioContext.currentTime + 0.8);
+        });
+        
+        // Add a low rumble for drama
+        const rumbleOsc = audioContext.createOscillator();
+        const rumbleGain = audioContext.createGain();
+        rumbleOsc.connect(rumbleGain);
+        rumbleGain.connect(audioContext.destination);
+        
+        rumbleOsc.type = 'square';
+        rumbleOsc.frequency.setValueAtTime(80, audioContext.currentTime);
+        rumbleOsc.frequency.linearRampToValueAtTime(60, audioContext.currentTime + 0.8);
+        rumbleGain.gain.setValueAtTime(0.15, audioContext.currentTime);
+        rumbleGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8);
+        
+        rumbleOsc.start(audioContext.currentTime);
+        rumbleOsc.stop(audioContext.currentTime + 0.8);
+        
+      } catch (e) {
+        // Silently fail if audio context is not available
+      }
+    }
+
+    function playGameOverSound() {
+      try {
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        // Create an epic dramatic game over sequence
+        // Phase 1: Dramatic chord crash
+        const crashFreqs = [130, 155, 185, 220]; // Minor chord cluster
+        crashFreqs.forEach((freq, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.type = 'sawtooth';
+          oscillator.frequency.setValueAtTime(freq, audioContext.currentTime);
+          gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 1.5);
+          
+          oscillator.start(audioContext.currentTime);
+          oscillator.stop(audioContext.currentTime + 1.5);
+        });
+        
+        // Phase 2: Descending dramatic sequence
+        const descendingFreqs = [440, 392, 349, 311, 277, 247, 220];
+        descendingFreqs.forEach((freq, index) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          oscillator.type = 'triangle';
+          oscillator.frequency.setValueAtTime(freq, audioContext.currentTime + 0.5 + index * 0.15);
+          gainNode.gain.setValueAtTime(0.2, audioContext.currentTime + 0.5 + index * 0.15);
+          gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.8 + index * 0.15);
+          
+          oscillator.start(audioContext.currentTime + 0.5 + index * 0.15);
+          oscillator.stop(audioContext.currentTime + 0.8 + index * 0.15);
+        });
+        
+        // Phase 3: Final dramatic low note
+        const finalOsc = audioContext.createOscillator();
+        const finalGain = audioContext.createGain();
+        finalOsc.connect(finalGain);
+        finalGain.connect(audioContext.destination);
+        
+        finalOsc.type = 'square';
+        finalOsc.frequency.setValueAtTime(110, audioContext.currentTime + 2);
+        finalOsc.frequency.linearRampToValueAtTime(55, audioContext.currentTime + 4);
+        finalGain.gain.setValueAtTime(0.25, audioContext.currentTime + 2);
+        finalGain.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 4);
+        
+        finalOsc.start(audioContext.currentTime + 2);
+        finalOsc.stop(audioContext.currentTime + 4);
+        
+      } catch (e) {
+        // Silently fail if audio context is not available
+      }
+    }
+
+    function startGame() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('gameBoard').classList.add('active');
+      initializeBoard();
+      startTimer();
+    }
+
+    function startTimer() {
+      gameTimer = setInterval(() => {
+        timeRemaining--;
+        updateTimerDisplay();
+        
+        if (timeRemaining <= 0) {
+          endGame();
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+      
+      const timerElement = document.getElementById('gameTimer');
+      const timerContainer = timerElement.parentElement;
+      
+      timerElement.textContent = timeString;
+      
+      // Add visual warnings
+      timerContainer.classList.remove('warning', 'critical');
+      if (timeRemaining <= 60) {
+        timerContainer.classList.add('critical');
+      } else if (timeRemaining <= 180) {
+        timerContainer.classList.add('warning');
+      }
+    }
+
+    function initializeBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+
+      categories.forEach((category, catIndex) => {
+        const header = document.createElement('div');
+        header.className = 'category-header';
+        header.textContent = category.name;
+        grid.appendChild(header);
+      });
+
+      for (let i = 0; i < 5; i++) {
+        categories.forEach((category, catIndex) => {
+          const card = document.createElement('div');
+          card.className = 'question-card';
+          card.textContent = category.questions[i].points;
+          card.dataset.category = catIndex;
+          card.dataset.question = i;
+          card.onclick = () => showQuestion(catIndex, i);
+          grid.appendChild(card);
+        });
+      }
+    }
+
+    function showQuestion(catIndex, qIndex) {
+      const key = `${catIndex}-${qIndex}`;
+      if (answeredQuestions.has(key)) return;
+
+      currentQuestion = { catIndex, qIndex, key };
+      const question = categories[catIndex].questions[qIndex];
+
+      document.getElementById('currentCategory').textContent = categories[catIndex].name;
+      document.getElementById('currentPoints').textContent = `$${question.points}`;
+      document.getElementById('questionText').textContent = question.question;
+      
+      // Create answer options
+      const optionsContainer = document.getElementById('answerOptions');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionDiv = document.createElement('div');
+        optionDiv.className = 'answer-option';
+        optionDiv.textContent = option;
+        optionDiv.onclick = () => selectAnswer(index);
+        optionsContainer.appendChild(optionDiv);
+      });
+
+      // Reset feedback and button
+      document.getElementById('feedbackText').className = 'feedback-text';
+      document.getElementById('backBtn').style.display = 'none';
+
+      document.getElementById('gameBoard').classList.remove('active');
+      document.getElementById('questionView').classList.add('active');
+    }
+
+    function selectAnswer(selectedIndex) {
+      const question = categories[currentQuestion.catIndex].questions[currentQuestion.qIndex];
+      const options = document.querySelectorAll('.answer-option');
+      const feedbackText = document.getElementById('feedbackText');
+      
+      // Disable all options
+      options.forEach(option => {
+        option.classList.add('disabled');
+        option.onclick = null;
+      });
+
+      // Show correct/incorrect
+      if (selectedIndex === question.correct) {
+        options[selectedIndex].classList.add('correct');
+        feedbackText.textContent = `Correct! ${question.explanation}`;
+        feedbackText.className = 'feedback-text correct';
+        
+        // Add points to score
+        playerScore += question.points;
+        document.getElementById('playerScore').textContent = playerScore;
+        correctAnswersCount++;
+        
+        // Play correct sound
+        playCorrectSound();
+      } else {
+        options[selectedIndex].classList.add('incorrect');
+        options[question.correct].classList.add('correct');
+        feedbackText.textContent = `Incorrect. ${question.explanation}`;
+        feedbackText.className = 'feedback-text incorrect';
+        
+        // Play incorrect sound
+        playIncorrectSound();
+      }
+
+      // Show continue button
+      document.getElementById('backBtn').style.display = 'inline-block';
+    }
+
+    function backToBoard() {
+      if (currentQuestion) {
+        answeredQuestions.add(currentQuestion.key);
+        const cards = document.querySelectorAll('.question-card');
+        cards.forEach(card => {
+          if (card.dataset.category == currentQuestion.catIndex && 
+              card.dataset.question == currentQuestion.qIndex) {
+            card.classList.add('answered');
+            card.onclick = null;
+          }
+        });
+      }
+
+      document.getElementById('questionView').classList.remove('active');
+      document.getElementById('gameBoard').classList.add('active');
+    }
+
+    function endGame() {
+      if (gameTimer) {
+        clearInterval(gameTimer);
+        gameTimer = null;
+      }
+
+      // Play game over sound
+      playGameOverSound();
+
+      // Hide all other screens
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('gameBoard').classList.remove('active');
+      document.getElementById('questionView').classList.remove('active');
+      
+      // Show game over screen
+      document.getElementById('gameOverScreen').classList.add('active');
+      
+      // Calculate and display stats
+      const totalAnswered = answeredQuestions.size;
+      const accuracy = totalAnswered > 0 ? Math.round((correctAnswersCount / totalAnswered) * 100) : 0;
+      
+      document.getElementById('finalScore').textContent = playerScore;
+      document.getElementById('questionsAnswered').textContent = totalAnswered;
+      document.getElementById('correctAnswers').textContent = correctAnswersCount;
+      document.getElementById('accuracy').textContent = `${accuracy}%`;
+      
+      // Performance message
+      let message = "";
+      if (accuracy >= 90) {
+        message = "Outstanding! You're a utility safety expert!";
+      } else if (accuracy >= 75) {
+        message = "Great job! You have solid knowledge!";
+      } else if (accuracy >= 60) {
+        message = "Good effort! Keep studying to improve!";
+      } else {
+        message = "Keep learning! Review the training materials.";
+      }
+      document.getElementById('performanceMessage').textContent = message;
+    }
+
+    function restartGame() {
+      // Reset all game variables
+      currentQuestion = null;
+      answeredQuestions = new Set();
+      playerScore = 0;
+      timeRemaining = 120;
+      correctAnswersCount = 0;
+      
+      // Reset displays
+      document.getElementById('playerScore').textContent = '0';
+      document.getElementById('gameTimer').textContent = '2:00';
+      document.getElementById('gameTimer').parentElement.classList.remove('warning', 'critical');
+      
+      // Hide game over screen and show start screen
+      document.getElementById('gameOverScreen').classList.remove('active');
+      document.getElementById('startScreen').style.display = 'flex';
+      
+      // Clear any existing timer
+      if (gameTimer) {
+        clearInterval(gameTimer);
+        gameTimer = null;
+      }
+    }
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9989f79f65aa341c',t:'MTc2MjE1MjkzOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
